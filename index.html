@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TECH SYMPOSIUM 2026 - AI THEME</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #040d14; overflow-x: hidden; flex-direction: column; padding: 40px 20px; }
+        #networkCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background: radial-gradient(circle at center, #0a1f30 0%, #040d14 100%); }
+        .wrapper { position: relative; width: 100%; max-width: 550px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(0, 238, 255, 0.2); backdrop-filter: blur(15px); border-radius: 20px; padding: 30px; color: #fff; box-shadow: 0 0 40px rgba(0, 238, 255, 0.1); }
+        h2 { font-size: 26px; text-align: center; color: #0ef; text-shadow: 0 0 15px #0ef; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px;}
+        .reg-info { text-align: center; margin-bottom: 25px; padding: 10px; border: 1px solid #0ef; border-radius: 10px; background: rgba(0, 255, 239, 0.05); font-weight: 600; color: #0ef; }
+        .input-box { position: relative; width: 100%; height: 50px; border-bottom: 2px solid rgba(0, 238, 255, 0.5); margin: 25px 0; }
+        .input-box input, .input-box select { width: 100%; height: 100%; background: transparent; border: none; outline: none; font-size: 16px; color: #fff; padding: 0 35px 0 5px; }
+        .input-box label { position: absolute; top: 50%; left: 5px; transform: translateY(-50%); font-size: 16px; color: rgba(255,255,255,0.7); pointer-events: none; transition: .5s; }
+        .input-box input:focus~label, .input-box input:valid~label { top: -5px; color: #0ef; font-size: 14px; }
+        .input-box i { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 18px; color: #0ef; }
+        .events-category { margin-top: 20px; }
+        .category-title { text-align: center; margin: 20px 0 10px; color: #0ef; font-weight: bold; font-size: 13px; text-transform: uppercase; }
+        .events-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .event-item input { display: none; }
+        .event-label { display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); padding: 15px 5px; text-align: center; border-radius: 12px; border: 1px solid rgba(0,238,255,0.1); cursor: pointer; transition: 0.3s; font-size: 11px; min-height: 85px; }
+        .event-label i { font-size: 22px; margin-bottom: 8px; color: #0ef; }
+        .event-item input:checked + .event-label { background: #0ef; color: #081b29; font-weight: bold; box-shadow: 0 0 20px #0ef; border-color: transparent; }
+        .team-fields { background: rgba(0, 238, 255, 0.06); border: 1px solid rgba(0, 238, 255, 0.25); border-radius: 12px; padding: 14px; margin: -6px 0 16px; }
+        .team-fields .team-title { color: #0ef; font-size: 12px; font-weight: 600; margin-bottom: 10px; text-transform: uppercase; }
+        .team-fields .team-input { width: 100%; height: 42px; background: rgba(255,255,255,0.04); border: 1px solid rgba(0,238,255,0.3); border-radius: 8px; color: #fff; padding: 0 10px; margin-bottom: 8px; font-size: 14px; outline: none; }
+        .team-fields .team-input::placeholder { color: rgba(255,255,255,0.5); }
+        button { width: 100%; height: 50px; background: #0ef; border: none; outline: none; border-radius: 40px; cursor: pointer; font-size: 16px; color: #081b29; font-weight: 700; margin-top: 30px; transition: .5s; text-transform: uppercase; }
+        button:hover { background: #fff; box-shadow: 0 0 25px #fff; transform: translateY(-2px); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        .admin-panel { margin-top: 30px; width: 100%; max-width: 1000px; background: rgba(0, 0, 0, 0.3); padding: 25px; border-radius: 20px; border: 1px solid rgba(0, 238, 255, 0.3); color: #fff; backdrop-filter: blur(5px); max-height: 90vh; overflow-y: auto; }
+        .admin-header { text-align: center; color: #0ef; margin-bottom: 30px; }
+        .admin-header h3 { margin-bottom: 15px; font-size: 20px; }
+        .loading-indicator { text-align: center; color: #0ef; padding: 20px; font-size: 14px; }
+        .progress-bar { width: 100%; height: 6px; background: rgba(0, 238, 255, 0.2); border-radius: 3px; overflow: hidden; margin: 15px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #0ef, #00ffff); width: 0%; transition: width 0.3s; }
+        .filter-section { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px; margin-bottom: 25px; border: 1px solid rgba(0, 238, 255, 0.2); }
+        .filter-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 15px; }
+        .filter-controls input { padding: 10px; border-radius: 8px; border: 1px solid #0ef; background: rgba(0, 238, 255, 0.1); color: #fff; font-size: 14px; }
+        .filter-controls input::placeholder { color: rgba(255,255,255,0.5); }
+        .stats-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: rgba(255,255,255,0.08); padding: 15px; border-radius: 12px; border-left: 4px solid #0ef; text-align: center; }
+        .stat-card .label { font-size: 11px; color: rgba(255,255,255,0.7); text-transform: uppercase; }
+        .stat-card .value { font-size: 26px; font-weight: bold; color: #0ef; margin-top: 8px; }
+        .daily-stats { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px; border: 1px solid rgba(0, 238, 255, 0.2); margin-bottom: 25px; }
+        .daily-stats h4 { color: #0ef; margin-bottom: 15px; font-size: 14px; }
+        .daily-bar { display: flex; gap: 5px; margin-bottom: 8px; font-size: 11px; align-items: center; }
+        .daily-label { width: 80px; color: rgba(255,255,255,0.7); font-size: 12px; }
+        .daily-bar-container { flex: 1; background: rgba(0, 238, 255, 0.1); border-radius: 5px; overflow: hidden; height: 22px; position: relative; }
+        .daily-bar-fill { background: linear-gradient(90deg, #0ef, #00ffff); height: 100%; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: #081b29; font-weight: bold; font-size: 10px; }
+        .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; margin-bottom: 25px; }
+        .admin-item { background: rgba(255, 255, 255, 0.03); padding: 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; border-left: 3px solid #0ef; font-size: 12px; }
+        .admin-item span:first-child { flex: 1; }
+        .admin-item span:last-child { font-weight: bold; font-size: 16px; color: #0ef; }
+        .success-content { text-align: center; padding: 20px; }
+        .success-content i { font-size: 70px; color: #0ef; margin-bottom: 20px; animation: scaleUp 0.5s ease; }
+        @keyframes scaleUp { from { transform: scale(0); } to { transform: scale(1); } }
+        .tab-buttons { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn { padding: 8px 12px; border: 1px solid #0ef; background: rgba(0, 238, 255, 0.1); color: #0ef; border-radius: 8px; cursor: pointer; font-size: 12px; transition: 0.3s; }
+        .tab-btn.active { background: #0ef; color: #081b29; font-weight: bold; }
+        .tab-btn:hover { background: #0ef; color: #081b29; }
+        .button-group { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+        .button-group button { margin-top: 0; height: 45px; font-size: 14px; }
+        .data-table { background: rgba(255,255,255,0.05); border-radius: 12px; overflow-x: auto; margin-top: 20px; border: 1px solid rgba(0, 238, 255, 0.2); }
+        .data-table table { width: 100%; font-size: 12px; }
+        .data-table th { background: rgba(0, 238, 255, 0.15); color: #0ef; padding: 12px; text-align: left; border-bottom: 1px solid rgba(0, 238, 255, 0.2); }
+        .data-table td { padding: 10px 12px; border-bottom: 1px solid rgba(0, 238, 255, 0.1); }
+        .data-table tr:hover { background: rgba(0, 238, 255, 0.05); }
+        .pagination { display: flex; gap: 8px; margin-top: 15px; justify-content: center; flex-wrap: wrap; }
+        .pagination button { width: auto; padding: 8px 12px; height: auto; font-size: 12px; margin-top: 0; }
+        .pagination button.active { background: #0ef; color: #081b29; }
+    </style>
+</head>
+<body>
+
+<canvas id="networkCanvas"></canvas>
+
+<div class="wrapper" id="mainWrapper">
+    <h2> ITECH TVC-2K26</h2>
+    <div class="reg-info" id="regCountDiv" style="display:none;"><i class="fas fa-microchip"></i> Live Registrations: <span id="reg-count">0</span></div>
+
+    <div id="formContent">
+        <form id="regForm">
+            <div class="input-box">
+                <input type="text" name="Student_Name" required>
+                <label>Full Name</label>
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="input-box">
+                <input type="text" name="College_Name" required>
+                <label>College Name</label>
+                <i class="fas fa-university"></i>
+            </div>
+            <div class="input-box">
+                <input type="email" name="Email" required>
+                <label>Email Address</label>
+                <i class="fas fa-envelope"></i>
+            </div>
+            <div class="input-box">
+                <select name="Year" required style="color: #0ef; background: #040d14;">
+                    <option value="" disabled selected>Select Year</option>
+                    <option value="1st Year">1st Year</option>
+                    <option value="2nd Year">2nd Year</option>
+                    <option value="3rd Year">3rd Year</option>
+                </select>
+            </div>
+            <div class="input-box">
+                <input type="tel" name="Phone_Number" required>
+                <label>Phone Number</label>
+                <i class="fas fa-phone"></i>
+            </div>
+
+            <!-- Technical Events -->
+            <div class="events-category">
+                <p class="category-title">Technical Events</p>
+                <div class="events-grid">
+                    <div class="event-item"><input type="checkbox" id="e1" name="PPT" value="Yes"><label for="e1" class="event-label"><i class="fas fa-file-powerpoint"></i>PPT</label></div>
+                    <div class="event-item"><input type="checkbox" id="e2" name="Debugging" value="Yes"><label for="e2" class="event-label"><i class="fas fa-bug"></i>Debugging</label></div>
+                    <div class="event-item"><input type="checkbox" id="e3" name="Web_Designing" value="Yes"><label for="e3" class="event-label"><i class="fas fa-code"></i>Web Designing</label></div>
+                    <div class="event-item"><input type="checkbox" id="e4" name="Quiz" value="Yes"><label for="e4" class="event-label"><i class="fas fa-lightbulb"></i>Quiz</label></div>
+                </div>
+            </div>
+
+            <!-- Non-Technical Events -->
+            <div class="events-category">
+                <p class="category-title">Non-Technical Events</p>
+                <div class="events-grid">
+                    <div class="event-item"><input type="checkbox" id="e5" name="Videography" value="Yes"><label for="e5" class="event-label"><i class="fas fa-video"></i>Videography</label></div>
+                    <div class="event-item"><input type="checkbox" id="e6" name="Solo_Dance" value="Yes"><label for="e6" class="event-label"><i class="fas fa-user-ninja"></i>Solo Dance</label></div>
+                    <div class="event-item"><input type="checkbox" id="e7" name="Group_Dance" value="Yes"><label for="e7" class="event-label"><i class="fas fa-users"></i>Group Dance</label></div>
+                    <div class="event-item"><input type="checkbox" id="e8" name="Mime" value="Yes"><label for="e8" class="event-label"><i class="fas fa-mask"></i>Mime</label></div>
+                    <div class="event-item"><input type="checkbox" id="e9" name="Fireless_Cooking" value="Yes"><label for="e9" class="event-label"><i class="fas fa-utensils"></i>Fireless Cooking</label></div>
+                </div>
+            </div>
+
+            <!-- Team member fields injected dynamically here -->
+            <div id="teamFieldsContainer"></div>
+
+            <button type="submit" id="submitBtn">Submit Registration</button>
+        </form>
+    </div>
+</div>
+
+<div class="admin-panel" id="adminPanel" style="display:none;">
+    <div class="admin-header">
+        <h3><i class="fas fa-chart-bar"></i> Admin Dashboard</h3>
+        <p style="font-size: 12px; color: rgba(255,255,255,0.6);">600+ Registrations Analytics (50 Days)</p>
+        <div class="loading-indicator" id="loadingText" style="display:none;">
+            <i class="fas fa-spinner" style="animation: spin 1s linear infinite;"></i> Loading data...
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <div class="filter-controls">
+            <input type="date" id="filterStart" placeholder="Start Date">
+            <input type="date" id="filterEnd" placeholder="End Date">
+            <input type="text" id="searchBox" placeholder="Search by name...">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+            <button id="applyFilter" style="margin-top: 0; height: auto; padding: 8px; font-size: 13px;">Apply Filter</button>
+            <button id="resetFilter" style="margin-top: 0; height: auto; padding: 8px; font-size: 13px; background: rgba(255,255,255,0.2);">Reset</button>
+            <button id="viewTable" style="margin-top: 0; height: auto; padding: 8px; font-size: 13px;">View All Data</button>
+        </div>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="stats-summary">
+        <div class="stat-card">
+            <div class="label">Total</div>
+            <div class="value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Today</div>
+            <div class="value" id="stat-today">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">This Week</div>
+            <div class="value" id="stat-week">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">This Month</div>
+            <div class="value" id="stat-month">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Avg/Day</div>
+            <div class="value" id="stat-avg">0</div>
+        </div>
+    </div>
+
+    <!-- Daily Stats Chart (Last 10 Days) -->
+    <div class="daily-stats">
+        <h4><i class="fas fa-calendar-days"></i> Last 10 Days</h4>
+        <div id="dailyChartContainer"></div>
+    </div>
+
+    <!-- Tabs for Events -->
+    <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchTab('technical')">💻 Technical (4)</button>
+        <button class="tab-btn" onclick="switchTab('nontechnical')">🎭 Non-Tech (5)</button>
+        <button class="tab-btn" onclick="switchTab('year')">📚 By Year</button>
+    </div>
+
+    <!-- Event Stats Grid -->
+    <div id="eventsContainer" class="admin-grid"></div>
+
+    <!-- Data Table (Hidden by default) -->
+    <div class="data-table" id="dataTableContainer" style="display:none;">
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>College</th>
+                    <th>Email</th>
+                    <th>Year</th>
+                    <th>Contact</th>
+                    <th>Events</th>
+                    <th>Team Members</th>
+                    <th>Time</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+    <!-- Export Buttons -->
+    <div class="button-group">
+        <button id="exportBtn"><i class="fas fa-file-excel"></i> Export CSV (600+)</button>
+        <button id="printReport" style="background: rgba(0, 238, 255, 0.3);"><i class="fas fa-print"></i> Print Report</button>
+    </div>
+</div>
+
+<!-- Event Participants Modal -->
+<div id="participantsModal" class="participants-modal" style="display:none;">
+    <div class="participants-modal-content">
+        <div class="participants-modal-header">
+            <h3 id="participantsModalTitle"><i class="fas fa-users"></i> Participants</h3>
+            <button id="closeParticipantsModal" class="modal-close-btn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="data-table" style="margin-top: 15px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>College</th>
+                        <th>Email</th>
+                        <th>Year</th>
+                        <th>Contact</th>
+                        <th>Team Members</th>
+                    </tr>
+                </thead>
+                <tbody id="participantsModalBody"></tbody>
+            </table>
+        </div>
+        <button id="downloadEventCsv" style="margin-top: 20px;"><i class="fas fa-download"></i> Download This List</button>
+    </div>
+</div>
+
+<style>
+    .participants-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .participants-modal-content { background: #081b29; border: 1px solid rgba(0,238,255,0.3); border-radius: 16px; padding: 25px; width: 100%; max-width: 900px; max-height: 85vh; overflow-y: auto; color: #fff; box-shadow: 0 0 40px rgba(0,238,255,0.2); }
+    .participants-modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .participants-modal-header h3 { color: #0ef; font-size: 18px; }
+    .modal-close-btn { background: transparent; border: 1px solid #0ef; color: #0ef; width: 36px; height: 36px; border-radius: 50%; margin-top: 0; cursor: pointer; font-size: 14px; }
+    .modal-close-btn:hover { background: #0ef; color: #081b29; }
+</style>
+
+<style>
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+</style>
+
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import {
+        getFirestore, collection, addDoc, getDocs, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyD_qOBsYbWuRFWkYowmh-IO5tNa42rVW6s",
+        authDomain: "symposium-5cefc.firebaseapp.com",
+        projectId: "symposium-5cefc",
+        storageBucket: "symposium-5cefc.firebasestorage.app",
+        messagingSenderId: "554963327039",
+        appId: "1:554963327039:web:fdc17b8f42794d6b6dc08a",
+        measurementId: "G-Z8MMW5MKPT"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const registrationsRef = collection(db, "registrations");
+
+    const ADMIN_PASSWORD = "ITECH TVC-2026";
+    const urlParams = new URLSearchParams(window.location.search);
+    let isAdmin = false;
+    let allData = [];
+    let filteredData = [];
+    let currentPage = 1;
+    const itemsPerPage = 50;
+
+    if (urlParams.get('admin') === 'true') {
+        const enteredPassword = prompt("🔒 Enter Admin Password:");
+        if (enteredPassword === ADMIN_PASSWORD) {
+            isAdmin = true;
+            document.getElementById('adminPanel').style.display = 'block';
+            loadDataOptimized();
+        } else if (enteredPassword !== null) {
+            alert("❌ Wrong Password! Access Denied.");
+        }
+    }
+
+    // ============ BACKGROUND ANIMATION ============
+    const canvas = document.getElementById('networkCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    function init() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; particles = []; for(let i=0; i<80; i++) particles.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, sx:Math.random()-0.5, sy:Math.random()-0.5}); }
+    function draw() { ctx.clearRect(0,0,canvas.width,canvas.height); particles.forEach(p => { p.x+=p.sx; p.y+=p.sy; if(p.x<0||p.x>canvas.width) p.sx*=-1; if(p.y<0||p.y>canvas.height) p.sy*=-1; ctx.fillStyle="#0ef"; ctx.beginPath(); ctx.arc(p.x,p.y,2,0,Math.PI*2); ctx.fill(); }); requestAnimationFrame(draw); }
+    window.onresize = init; init(); draw();
+
+    const technicalEvents = ['PPT', 'Debugging', 'Web_Designing', 'Quiz'];
+    const nonTechnicalEvents = ['Videography', 'Solo_Dance', 'Group_Dance', 'Mime', 'Fireless_Cooking'];
+    const eventList = [...technicalEvents, ...nonTechnicalEvents];
+    const years = ['1st Year', '2nd Year', '3rd Year'];
+
+    // ============ TEAM EVENT SIZES ============
+    // Total team size required per event (the registrant counts as 1 member,
+    // so (size - 1) extra teammate name fields are collected).
+    const teamEventSizes = {
+        PPT: 2,
+        Quiz: 2,
+        Group_Dance: 5,
+        Mime: 5,
+        Fireless_Cooking: 2
+    };
+    const teamEventLabels = {
+        PPT: 'PPT',
+        Quiz: 'Quiz',
+        Group_Dance: 'Group Dance',
+        Mime: 'Mime',
+        Fireless_Cooking: 'Fireless Cooking'
+    };
+
+    function renderTeamFields() {
+        const container = document.getElementById('teamFieldsContainer');
+        if (!container) return;
+        container.innerHTML = '';
+
+        Object.keys(teamEventSizes).forEach(ev => {
+            const checkbox = document.getElementById('e' + { PPT: 1, Debugging: 2, Web_Designing: 3, Quiz: 4, Videography: 5, Solo_Dance: 6, Group_Dance: 7, Mime: 8, Fireless_Cooking: 9 }[ev]);
+            if (!checkbox || !checkbox.checked) return;
+
+            const totalSize = teamEventSizes[ev];
+            const extraCount = totalSize - 1; // main registrant is member 1
+            const block = document.createElement('div');
+            block.className = 'team-fields';
+            block.innerHTML = `<div class="team-title"><i class="fas fa-users"></i> ${teamEventLabels[ev]} Team (Total ${totalSize} members incl. you)</div>`;
+
+            for (let i = 1; i <= extraCount; i++) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'team-input';
+                input.name = ev + '_Team_Member_' + i;
+                input.placeholder = 'Team Member ' + (i + 1) + ' Name';
+                input.required = true;
+                block.appendChild(input);
+            }
+            container.appendChild(block);
+        });
+    }
+
+    document.querySelectorAll('.event-item input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+            if (Object.keys(teamEventSizes).includes(cb.name)) {
+                renderTeamFields();
+            }
+        });
+    });
+
+    // ============ OPTIMIZED DATA LOADING ============
+    async function loadDataOptimized() {
+        try {
+            document.getElementById('loadingText').style.display = 'block';
+            const snapshot = await getDocs(registrationsRef);
+            const total = snapshot.size;
+            allData = [];
+            let loaded = 0;
+
+            snapshot.forEach(docSnap => {
+                allData.push({ id: docSnap.id, ...docSnap.data() });
+                loaded++;
+                const progress = (loaded / total) * 100;
+                document.getElementById('progressFill').style.width = progress + '%';
+            });
+
+            document.getElementById('loadingText').style.display = 'none';
+            filteredData = [...allData];
+            updateDashboard(allData);
+            updateDailyChart(allData);
+            updateEventStats(technicalEvents);
+
+        } catch (err) {
+            console.error("Load error:", err);
+            document.getElementById('loadingText').innerHTML = '❌ Error loading data: ' + err.message;
+        }
+    }
+
+    function updateDashboard(data) {
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+        const monthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+        const fiftyDaysAgo = new Date(today.getTime() - 50 * 24 * 60 * 60 * 1000);
+
+        let todayCount = 0, weekCount = 0, monthCount = 0, fiftyDaysCount = 0;
+
+        data.forEach(d => {
+            if (!d.createdAt) return;
+            const date = new Date(d.createdAt.seconds * 1000);
+            const dateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+            fiftyDaysCount++;
+            if (dateOnly.getTime() === today.getTime()) todayCount++;
+            if (dateOnly >= weekAgo) weekCount++;
+            if (dateOnly >= monthAgo) monthCount++;
+        });
+
+        document.getElementById('stat-total').innerText = data.length;
+        document.getElementById('stat-today').innerText = todayCount;
+        document.getElementById('stat-week').innerText = weekCount;
+        document.getElementById('stat-month').innerText = monthCount;
+        
+        const avgPerDay = Math.round(data.length / 50);
+        document.getElementById('stat-avg').innerText = avgPerDay;
+    }
+
+    function updateDailyChart(data) {
+        const dailyCounts = {};
+        const now = new Date();
+
+        for (let i = 9; i >= 0; i--) {
+            const date = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+            const dateStr = date.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+            dailyCounts[dateStr] = 0;
+        }
+
+        data.forEach(d => {
+            if (!d.createdAt) return;
+            const date = new Date(d.createdAt.seconds * 1000);
+            const dateStr = date.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+            if (dateStr in dailyCounts) dailyCounts[dateStr]++;
+        });
+
+        const maxCount = Math.max(...Object.values(dailyCounts), 1);
+        let html = '';
+
+        Object.entries(dailyCounts).forEach(([date, count]) => {
+            const width = (count / maxCount) * 100;
+            html += `
+                <div class="daily-bar">
+                    <div class="daily-label">${date}</div>
+                    <div class="daily-bar-container">
+                        <div class="daily-bar-fill" style="width: ${width}%">${count > 0 ? count : ''}</div>
+                    </div>
+                </div>
+            `;
+        });
+
+        document.getElementById('dailyChartContainer').innerHTML = html;
+    }
+
+    function updateEventStats(events) {
+        const counts = {};
+        events.forEach(ev => counts[ev] = 0);
+
+        filteredData.forEach(d => {
+            events.forEach(ev => {
+                if (d[ev] === "Yes") counts[ev]++;
+            });
+        });
+
+        let html = '';
+        events.forEach(ev => {
+            const displayName = ev.replace(/_/g, ' ');
+            html += `
+                <div class="admin-item" style="cursor:pointer;" onclick="showEventParticipants('${ev}')">
+                    <span>${displayName}</span>
+                    <span>${counts[ev]}</span>
+                </div>
+            `;
+        });
+
+        document.getElementById('eventsContainer').innerHTML = html;
+    }
+
+    function updateYearStats() {
+        let html = '';
+        years.forEach(year => {
+            const count = filteredData.filter(d => d.Year === year).length;
+            html += `
+                <div class="admin-item">
+                    <span>${year}</span>
+                    <span>${count}</span>
+                </div>
+            `;
+        });
+        document.getElementById('eventsContainer').innerHTML = html;
+    }
+
+    // ============ EVENT PARTICIPANT LIST MODAL ============
+    let currentModalEvent = null;
+
+    window.showEventParticipants = function(ev) {
+        currentModalEvent = ev;
+        const displayName = teamEventLabels[ev] || ev.replace(/_/g, ' ');
+        const participants = allData.filter(d => d[ev] === "Yes");
+
+        document.getElementById('participantsModalTitle').innerHTML =
+            `<i class="fas fa-users"></i> ${displayName} Participants (${participants.length})`;
+
+        const tbody = document.getElementById('participantsModalBody');
+        tbody.innerHTML = '';
+
+        participants.forEach(d => {
+            let teamStr = '—';
+            if (teamEventSizes[ev] && Array.isArray(d[ev + '_Team_Members'])) {
+                const names = d[ev + '_Team_Members'].filter(n => n && n.trim());
+                if (names.length > 0) teamStr = (d.Student_Name || '') + ' (self), ' + names.join(', ');
+            }
+            tbody.innerHTML += `
+                <tr>
+                    <td>${d.Student_Name || ''}</td>
+                    <td style="font-size:11px;">${d.College_Name || ''}</td>
+                    <td style="font-size:11px;">${d.Email || ''}</td>
+                    <td>${d.Year || ''}</td>
+                    <td style="font-size:11px;">${d.Phone_Number || ''}</td>
+                    <td style="font-size:11px;">${teamStr}</td>
+                </tr>
+            `;
+        });
+
+        if (participants.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px;">No participants yet.</td></tr>';
+        }
+
+        document.getElementById('participantsModal').style.display = 'flex';
+    }
+
+    document.getElementById('closeParticipantsModal').addEventListener('click', () => {
+        document.getElementById('participantsModal').style.display = 'none';
+    });
+
+    document.getElementById('participantsModal').addEventListener('click', (e) => {
+        if (e.target.id === 'participantsModal') {
+            document.getElementById('participantsModal').style.display = 'none';
+        }
+    });
+
+    document.getElementById('downloadEventCsv').addEventListener('click', () => {
+        if (!currentModalEvent) return;
+        const ev = currentModalEvent;
+        const displayName = (teamEventLabels[ev] || ev.replace(/_/g, ' '));
+        const participants = allData.filter(d => d[ev] === "Yes");
+
+        const headers = ['Student_Name', 'College_Name', 'Email', 'Year', 'Phone_Number', 'Team_Members'];
+        let csvRows = [headers.join(',')];
+
+        participants.forEach(d => {
+            let teamStr = '';
+            if (teamEventSizes[ev] && Array.isArray(d[ev + '_Team_Members'])) {
+                const names = d[ev + '_Team_Members'].filter(n => n && n.trim());
+                if (names.length > 0) teamStr = (d.Student_Name || '') + ' (self); ' + names.join('; ');
+            }
+            const row = [d.Student_Name || '', d.College_Name || '', d.Email || '', d.Year || '', d.Phone_Number || '', teamStr];
+            const safeRow = row.map(field => {
+                const str = String(field);
+                if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                    return '"' + str.replace(/"/g, '""') + '"';
+                }
+                return str;
+            });
+            csvRows.push(safeRow.join(','));
+        });
+
+        const csvContent = csvRows.join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = displayName.replace(/\s+/g, '_') + '_Participants_' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    });
+
+    window.switchTab = function(tab) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        if (tab === 'technical') updateEventStats(technicalEvents);
+        else if (tab === 'nontechnical') updateEventStats(nonTechnicalEvents);
+        else if (tab === 'year') updateYearStats();
+    }
+
+    // ============ PAGINATION FOR LARGE DATA ============
+    function displayTable(data, page = 1) {
+        const start = (page - 1) * itemsPerPage;
+        const end = start + itemsPerPage;
+        const pageData = data.slice(start, end);
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+
+        pageData.forEach(d => {
+            const events = eventList.filter(e => d[e] === "Yes").join(', ') || 'None';
+            const dateObj = d.createdAt ? new Date(d.createdAt.seconds * 1000) : null;
+            const dateStr = dateObj ? dateObj.toLocaleDateString() : 'N/A';
+            const timeStr = dateObj ? dateObj.toLocaleTimeString() : 'N/A';
+
+            // Build team member details for events that have a team (e.g. PPT, Quiz, Group_Dance, Mime, Fireless_Cooking)
+            let teamDetails = [];
+            Object.keys(teamEventSizes).forEach(ev => {
+                if (d[ev] === "Yes" && Array.isArray(d[ev + '_Team_Members']) && d[ev + '_Team_Members'].length > 0) {
+                    const names = d[ev + '_Team_Members'].filter(n => n && n.trim()).join(', ');
+                    if (names) teamDetails.push(`<b>${teamEventLabels[ev]}:</b> ${d.Student_Name || ''} (self), ${names}`);
+                }
+            });
+            const teamDetailsHtml = teamDetails.length > 0 ? teamDetails.join('<br>') : '—';
+
+            const row = `
+                <tr>
+                    <td>${d.Student_Name || ''}</td>
+                    <td style="font-size: 11px;">${d.College_Name || ''}</td>
+                    <td style="font-size: 11px;">${d.Email || ''}</td>
+                    <td>${d.Year || ''}</td>
+                    <td style="font-size: 11px;">${d.Phone_Number || ''}</td>
+                    <td style="font-size: 11px;">${events}</td>
+                    <td style="font-size: 11px; min-width: 180px;">${teamDetailsHtml}</td>
+                    <td style="font-size: 11px;">${timeStr}</td>
+                    <td>${dateStr}</td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+
+        // Pagination
+        const totalPages = Math.ceil(data.length / itemsPerPage);
+        const paginationHtml = `
+            <button onclick="goToPage(1)" ${page === 1 ? 'disabled' : ''}>First</button>
+            <button onclick="goToPage(${page - 1})" ${page === 1 ? 'disabled' : ''}>Previous</button>
+            <span style="padding: 8px;">Page ${page} of ${totalPages}</span>
+            <button onclick="goToPage(${page + 1})" ${page === totalPages ? 'disabled' : ''}>Next</button>
+            <button onclick="goToPage(${totalPages})" ${page === totalPages ? 'disabled' : ''}>Last</button>
+        `;
+        document.getElementById('pagination').innerHTML = paginationHtml;
+    }
+
+    window.goToPage = function(page) {
+        currentPage = page;
+        displayTable(filteredData, page);
+    }
+
+    // ============ FILTER & SEARCH ============
+    document.getElementById('applyFilter').addEventListener('click', () => {
+        const start = document.getElementById('filterStart').value;
+        const end = document.getElementById('filterEnd').value;
+        const search = document.getElementById('searchBox').value.toLowerCase();
+
+        filteredData = allData.filter(d => {
+            let dateMatch = true;
+            if (start || end) {
+                if (!d.createdAt) return false;
+                const date = new Date(d.createdAt.seconds * 1000).toISOString().split('T')[0];
+                if (start && date < start) dateMatch = false;
+                if (end && date > end) dateMatch = false;
+            }
+
+            const nameMatch = !search || (d.Student_Name || '').toLowerCase().includes(search);
+            return dateMatch && nameMatch;
+        });
+
+        currentPage = 1;
+        updateDashboard(filteredData);
+        updateEventStats(technicalEvents);
+        alert(`Filtered: ${filteredData.length} registrations`);
+    });
+
+    document.getElementById('resetFilter').addEventListener('click', () => {
+        document.getElementById('filterStart').value = '';
+        document.getElementById('filterEnd').value = '';
+        document.getElementById('searchBox').value = '';
+        filteredData = [...allData];
+        currentPage = 1;
+        updateDashboard(allData);
+        updateDailyChart(allData);
+        updateEventStats(technicalEvents);
+    });
+
+    document.getElementById('viewTable').addEventListener('click', () => {
+        document.getElementById('dataTableContainer').style.display = 
+            document.getElementById('dataTableContainer').style.display === 'none' ? 'block' : 'none';
+        displayTable(filteredData, 1);
+    });
+
+    // ============ FORM HANDLING ============
+    const regForm = document.getElementById('regForm');
+    const formContent = document.getElementById('formContent');
+    const originalFormHTML = formContent.innerHTML;
+
+    window.resetFormUI = function() {
+        formContent.innerHTML = originalFormHTML;
+        if (isAdmin) loadDataOptimized();
+        document.getElementById('regForm').addEventListener('submit', handleFormSubmit);
+        document.querySelectorAll('.event-item input[type="checkbox"]').forEach(cb => {
+            cb.addEventListener('change', () => {
+                if (Object.keys(teamEventSizes).includes(cb.name)) {
+                    renderTeamFields();
+                }
+            });
+        });
+    }
+
+    async function handleFormSubmit(e) {
+        e.preventDefault();
+        const btn = document.getElementById('submitBtn');
+        const currentForm = document.getElementById('regForm');
+
+        // Validate team member counts for any checked team event
+        for (const ev of Object.keys(teamEventSizes)) {
+            const checkbox = currentForm.querySelector(`[name="${ev}"]`);
+            if (checkbox && checkbox.checked) {
+                const requiredExtra = teamEventSizes[ev] - 1;
+                for (let i = 1; i <= requiredExtra; i++) {
+                    const field = currentForm.querySelector(`[name="${ev}_Team_Member_${i}"]`);
+                    if (!field || !field.value.trim()) {
+                        alert(`Please enter all ${teamEventSizes[ev]} team member names for ${teamEventLabels[ev]}.`);
+                        return;
+                    }
+                }
+            }
+        }
+
+        btn.innerText = "Processing...";
+        btn.disabled = true;
+
+        const formData = new FormData(currentForm);
+
+        const entry = {
+            Student_Name: formData.get('Student_Name') || "",
+            College_Name: formData.get('College_Name') || "",
+            Email: formData.get('Email') || "",
+            Year: formData.get('Year') || "",
+            Phone_Number: formData.get('Phone_Number') || "",
+            createdAt: serverTimestamp()
+        };
+        eventList.forEach(ev => {
+            entry[ev] = formData.get(ev) === "Yes" ? "Yes" : "No";
+        });
+
+        // Collect team member names for team-based events
+        Object.keys(teamEventSizes).forEach(ev => {
+            if (entry[ev] === "Yes") {
+                const requiredExtra = teamEventSizes[ev] - 1;
+                const members = [];
+                for (let i = 1; i <= requiredExtra; i++) {
+                    members.push(formData.get(ev + '_Team_Member_' + i) || "");
+                }
+                entry[ev + '_Team_Size'] = teamEventSizes[ev];
+                entry[ev + '_Team_Members'] = members;
+            }
+        });
+
+        try {
+            await addDoc(registrationsRef, entry);
+
+            formContent.innerHTML = `
+                <div class="success-content">
+                    <i class="fas fa-check-circle"></i>
+                    <h2 style="color: #0ef; margin-bottom: 10px;">Thank You!</h2>
+                    <p style="color: #fff; font-size: 16px;">Registration Successfully Completed.</p>
+                    <button onclick="resetFormUI()" style="margin-top: 30px; width: 220px;">Register New Person</button>
+                </div>
+            `;
+            await new Promise(resolve => setTimeout(resolve, 500));
+            if (isAdmin) loadDataOptimized();
+        } catch (err) {
+            console.error("Submit error:", err);
+            alert("Error! Please try again.");
+            btn.innerText = "Submit Registration";
+            btn.disabled = false;
+        }
+    }
+
+    regForm.addEventListener('submit', handleFormSubmit);
+
+    // ============ EXPORT TO CSV (OPTIMIZED FOR 600+ RECORDS) ============
+    async function exportToCSV() {
+        const pwd = prompt("🔒 Enter Password:");
+        if (!pwd || pwd !== "ITECH TVC-2026") {
+            alert("❌ Wrong Password!");
+            return;
+        }
+
+        const exportBtn = document.getElementById('exportBtn');
+        exportBtn.innerText = "Exporting...";
+        exportBtn.disabled = true;
+
+        try {
+            const teamEventKeys = Object.keys(teamEventSizes);
+            const headers = ['Student_Name', 'College_Name', 'Email', 'Year', 'Phone_Number', 'Events', 'Team_Members', 'Time', 'Date'];
+            let csvRows = [headers.join(',')];
+            let processed = 0;
+
+            allData.forEach(data => {
+                const participatedEvents = eventList.filter(ev => data[ev] === 'Yes').join('; ') || 'None';
+
+                const teamMemberParts = [];
+                teamEventKeys.forEach(ev => {
+                    if (data[ev] === 'Yes' && Array.isArray(data[ev + '_Team_Members'])) {
+                        const names = data[ev + '_Team_Members'].filter(n => n && n.trim());
+                        if (names.length > 0) {
+                            teamMemberParts.push(teamEventLabels[ev] + ': ' + (data.Student_Name || '') + ' (self); ' + names.join('; '));
+                        }
+                    }
+                });
+                const teamMembersStr = teamMemberParts.join(' | ') || '';
+
+                const dateObj = data.createdAt ? new Date(data.createdAt.seconds * 1000) : null;
+                const timeStr = dateObj ? dateObj.toLocaleTimeString() : '';
+                const dateStr = dateObj ? dateObj.toLocaleDateString() : '';
+
+                const row = [
+                    data.Student_Name || '',
+                    data.College_Name || '',
+                    data.Email || '',
+                    data.Year || '',
+                    data.Phone_Number || '',
+                    participatedEvents,
+                    teamMembersStr,
+                    timeStr,
+                    dateStr
+                ];
+
+                const safeRow = row.map(field => {
+                    const str = String(field);
+                    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                        return '"' + str.replace(/"/g, '""') + '"';
+                    }
+                    return str;
+                });
+                csvRows.push(safeRow.join(','));
+                processed++;
+
+                if (processed % 100 === 0) {
+                    console.log(`Processed: ${processed}/${allData.length}`);
+                }
+            });
+
+            const csvContent = csvRows.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'ITECH_TVC_' + new Date().toISOString().slice(0, 10) + '.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            alert(`✅ Exported ${allData.length} registrations!`);
+
+        } catch (err) {
+            alert("❌ Export failed: " + err.message);
+        } finally {
+            exportBtn.innerText = '<i class="fas fa-file-excel"></i> Export CSV (600+)';
+            exportBtn.disabled = false;
+        }
+    }
+
+    document.getElementById('exportBtn').addEventListener('click', exportToCSV);
+
+    // Print Report
+    document.getElementById('printReport').addEventListener('click', () => {
+        const printWindow = window.open('', '', 'width=900, height=600');
+        let html = `<h2>ITECH TVC 2026 - Registration Report</h2>
+                   <p>Total Registrations: ${allData.length}</p>
+                   <table border="1" cellpadding="10" style="width:100%; border-collapse: collapse;">
+                   <tr><th>Name</th><th>Email</th><th>Year</th><th>Events</th><th>Date</th></tr>`;
+        
+        allData.slice(0, 100).forEach(d => {
+            const events = eventList.filter(e => d[e] === "Yes").join(', ');
+            const date = d.createdAt ? new Date(d.createdAt.seconds * 1000).toLocaleDateString() : '';
+            html += `<tr><td>${d.Student_Name}</td><td>${d.Email}</td><td>${d.Year}</td><td>${events}</td><td>${date}</td></tr>`;
+        });
+        
+        html += `</table><p style="margin-top: 20px; color: #666;">First 100 of ${allData.length} registrations</p>`;
+        printWindow.document.write(html);
+        printWindow.print();
+    });
+</script>
+</body>
+</html>
